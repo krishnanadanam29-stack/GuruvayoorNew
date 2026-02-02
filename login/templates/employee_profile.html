@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="py-12 bg-gray-50">
+  <div class="container mx-auto px-4">
+    {% if messages %}
+    <div class="container mt-3">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} text-center bg-green-500 text-white py-2 px-4 my-2 rounded-md">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="max-w-xl mx-auto bg-white rounded-lg shadow-md overflow-hidden">
+      <div class="p-6 md:p-8 text-center">
+        <!-- Profile Picture -->
+        <div class="w-32 h-32 mx-auto mb-4">
+          <img class="rounded-full object-cover w-full h-full border-4 border-green-400 shadow-lg" 
+               src="{{ profile.profile.url }}" 
+               alt="Profile Picture">
+        </div>
+
+        <!-- Full Name -->
+        <h2 class="text-3xl font-bold text-gray-800">{{ profile.fullname }}</h2>
+
+        <!-- Contact Info -->
+        <p class="text-gray-700 text-base"><strong>Phone:</strong> {{ profile.phone }}</p>
+        <p class="text-gray-700 text-base mt-2"><strong>Email:</strong> {{ profile.email }}</p><br>
+
+        <!-- Edit Button -->
+        <a href="{% url 'edit_employee_profile' profile.id %}" 
+           class="w-full py-2 px-4 bg-yellow-600 text-white font-semibold rounded-md hover:bg-yellow-500 transition duration-200 block mb-2">
+            Edit Profile
+        </a>
+
+        <!-- View Task Dashboard Button -->
+        <a href="{% url 'employee_dashboard' %}" 
+           class="w-full py-2 px-4 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 transition duration-200 block">
+            View Task Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content %}

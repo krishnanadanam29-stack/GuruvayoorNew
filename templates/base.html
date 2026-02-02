@@ -1,0 +1,591 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guruvayoor Temple - Online Pooja Booking</title>
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { primary: "#9b5c2e", secondary: "#f5e1b9" },
+            borderRadius: {
+              none: "0px",
+              sm: "4px",
+              DEFAULT: "8px",
+              md: "12px",
+              lg: "16px",
+              xl: "20px",
+              "2xl": "24px",
+              "3xl": "32px",
+              full: "9999px",
+              button: "8px",
+            },
+          },
+        },
+      };
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="static/css/style.css" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Tiro+Devanagari+Sanskrit:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+      <div
+        class="container mx-auto px-4 py-3 flex items-center justify-between"
+      >
+        <div class="flex items-center">
+          <div
+            class="w-10 h-10 flex items-center justify-center text-primary mr-2"
+          >
+            <i class="ri-om-line ri-2x"></i>
+          </div>
+          <img src="{% static 'img/guru-logo.jpg' %}" style="height: 50px; width: 50px;">
+          <h1 class="text-xl font-bold text-primary sanskrit-font">
+            GVR E-DARSHAN
+          </h1>
+        </div>
+        {% if request.user.is_superuser %}
+        <nav class="hidden md:flex space-x-6">
+          <a href="{% url 'home' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Home</a
+          >
+          <a href="{% url 'employee_request' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Request</a
+          >
+          <a href="{% url 'list_devotee' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Devotee</a
+          >
+          <a href="{% url 'list_employee' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Employees</a
+          >
+          <a href="{% url 'view_vazhipaadu_bookings' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Bookings</a
+          >
+          <a href="{% url 'view_thozhuka_bookings' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Queue</a
+          >
+          <a href="{% url 'view_feedback' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Feedback</a
+          >
+        </nav>
+        {% elif request.session.employee_id %}
+        <nav class="hidden md:flex space-x-6">
+          <a href="{% url 'home' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Home</a
+          >
+          <a href="{% url 'view_feedback' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Feedback</a
+          >
+          <a href="{% url 'view_vazhipaadu_bookings' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Bookings</a
+          >
+          <a href="{% url 'view_thozhuka_bookings' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Queue</a
+          >
+          <a href="{% url 'kalabham_charthal' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Kalabham</a
+          >
+          <a href="{% url 'vazhipaadu' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Vazhipaadu</a
+          >
+          <a href="{% url 'star' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Star</a
+          >
+          
+          <a href="{% url 'employee_profile' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Profile</a
+          >
+          
+        </nav>
+        {% elif request.user.is_authenticated %}
+        <nav class="hidden md:flex space-x-6">
+          <a href="{% url 'home' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Home</a
+          >
+          <a href="{% url 'book_vazhipaadu' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Vazhipaadu</a
+          >
+          <a href="{% url 'book_thozhuka' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Queue</a
+          >
+          <a href="{% url 'my_bookings' %}" class="text-gray-800 hover:text-primary font-medium"
+            >My Bookings</a
+          >
+          <a href="{% url 'view_kalabham' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Kalabham</a
+          >
+          <a href="{% url 'feedback' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Feedback</a
+          >
+          <a href="{% url 'devotee_profile' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Profile</a
+          >
+        </nav>
+        {% else %}
+        <nav class="hidden md:flex space-x-6">
+          <a href="{% url 'home' %}" class="text-gray-800 hover:text-primary font-medium"
+            >Home</a
+          >
+          
+        </nav>
+
+        {% endif %}
+        <div class="flex items-center space-x-4">
+          <div
+            class="hidden md:flex items-center border rounded-button overflow-hidden"
+          >
+          </div>
+          
+          {% if request.user.is_authenticated or request.session.employee_id %}
+          <a href="{% url 'logout' %}" class="hidden md:block px-4 py-2 bg-primary text-white hover:bg-primary/90 transition-colors !rounded-button whitespace-nowrap">Logout</a>
+          {% else %}
+          <a
+            href="{% url 'login' %}"
+            class="hidden md:block px-4 py-2 bg-primary text-white hover:bg-primary/90 transition-colors !rounded-button whitespace-nowrap">
+            Login
+        </a>
+        <div class="relative group hidden md:block">
+          <button
+            class="px-4 py-2 bg-primary text-white hover:bg-primary/90 transition-colors !rounded-button whitespace-nowrap">
+            Register
+          </button>
+        
+          <div class="absolute mt-2 w-40 bg-white border rounded shadow z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+            <a href="{% url 'devotee_register' %}"
+               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Register as Devotee</a>
+            <a href="{% url 'employee_register' %}"
+               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Register as Employee</a>
+          </div>
+        </div>
+        {% endif %}
+          <button
+            class="md:hidden w-10 h-10 flex items-center justify-center text-gray-700"
+          >
+            <i class="ri-menu-line ri-lg"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <!-- Hero Banner -->
+    <section class="relative">
+      
+      <div
+        style="
+          background-image: url({% static 'img/slide5.jpg' %});   
+        "
+        class="w-full h-[400px] md:h-[600px] bg-cover bg-center bg-no-repeat object-top"
+      >
+        <div class="absolute inset-0 bg-black/40"></div>
+        <div
+          class="container mx-auto px-4 h-full flex flex-col justify-center items-center relative z-10"
+        >
+        {% if messages %}
+        <div class=" mb-3 ">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} text-center" style="background-color:rgb(67, 141, 17); color: #fcf9f9; ">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+          <h1
+            class="text-3xl md:text-5xl text-white font-bold mb-4 text-center sanskrit-font"
+          >
+            Sri Guruvayoor Temple
+          </h1>
+          <p class="text-xl text-white mb-8 text-center max-w-2xl">
+            Experience divine blessings through online pooja bookings at the
+            sacred abode of Lord Krishna
+          </p>
+          <div
+            class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4"
+          >
+            {% comment %} <button
+              class="px-6 py-3 bg-primary text-white text-lg font-medium !rounded-button whitespace-nowrap"
+            >
+              Book Pooja Now
+            </button>
+            <button
+              class="px-6 py-3 bg-white text-primary text-lg font-medium !rounded-button whitespace-nowrap"
+            >
+              View Temple Timings
+            </button> {% endcomment %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    {% block content %}
+            
+    {% endblock content %}
+
+
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white pt-12 pb-6">
+      <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+          <div>
+            <div class="flex items-center mb-4">
+              <div
+                class="w-10 h-10 flex items-center justify-center text-white mr-2"
+              >
+                <i class="ri-om-line ri-2x"></i>
+              </div>
+              <h3 class="text-xl font-bold sanskrit-font">Guruvayoor temple</h3>
+            </div>
+            <p class="text-gray-300 mb-4">
+              The divine abode of Lord Krishna, welcoming devotees from across
+              the world for centuries.
+            </p>
+            <div class="flex space-x-4">
+              <a
+                href="#"
+                class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-700 hover:bg-primary transition-colors"
+              >
+                <i class="ri-facebook-fill"></i>
+              </a>
+              <a
+                href="#"
+                class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-700 hover:bg-primary transition-colors"
+              >
+                <i class="ri-twitter-x-fill"></i>
+              </a>
+              <a
+                href="#"
+                class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-700 hover:bg-primary transition-colors"
+              >
+                <i class="ri-instagram-fill"></i>
+              </a>
+              <a
+                href="#"
+                class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-700 hover:bg-primary transition-colors"
+              >
+                <i class="ri-youtube-fill"></i>
+              </a>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+            <ul class="space-y-2">
+              <li>
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Home</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >About Temple</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Pooja Services</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Temple Timings</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Photo Gallery</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Contact Us</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-lg font-semibold mb-4">Services</h4>
+            <ul class="space-y-2">
+              <li>
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Online Pooja Booking</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Donation</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Annadanam</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Temple Accommodation</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Special Festivals</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Marriage Booking</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-lg font-semibold mb-4">Contact Information</h4>
+            <ul class="space-y-3">
+              <li class="flex items-start">
+                <i class="ri-map-pin-line mt-1 mr-2"></i>
+                <span
+                  >Guruvayoor Temple, Guruvayoor, Thrissur District, Kerala,
+                  India - 680101</span
+                >
+              </li>
+              <li class="flex items-center">
+                <i class="ri-phone-line mr-2"></i>
+                <span>+91 487 255 6365</span>
+              </li>
+              <li class="flex items-center">
+                <i class="ri-mail-line mr-2"></i>
+                <span>info@guruvayoortemple.org</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="border-t border-gray-700 pt-6 mt-6">
+          <div class="flex flex-col md:flex-row justify-between items-center">
+            <p class="text-sm text-gray-400 mb-4 md:mb-0">
+              © 2025 Guruvayoor Temple. All rights reserved.
+            </p>
+            <div class="flex space-x-4">
+              <a
+                href="#"
+                class="text-sm text-gray-400 hover:text-white transition-colors"
+                >Privacy Policy</a
+              >
+              <a
+                href="#"
+                class="text-sm text-gray-400 hover:text-white transition-colors"
+                >Terms of Service</a
+              >
+              <a
+                href="#"
+                class="text-sm text-gray-400 hover:text-white transition-colors"
+                >Refund Policy</a
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const loginModal = `
+<div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+<div class="bg-white rounded-lg w-full max-w-md p-6 relative">
+<button id="closeLoginModal" class="absolute right-4 top-4 text-gray-500 hover:text-gray-700">
+<i class="ri-close-line ri-lg"></i>
+</button>
+<div class="text-center mb-6">
+<h3 class="text-2xl font-semibold text-gray-800">Welcome Back</h3>
+<p class="text-gray-600">Please login to your account</p>
+</div>
+<form id="loginForm" class="space-y-4">
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+<input type="email" id="loginEmail" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="Enter your email">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+<input type="password" id="loginPassword" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="Enter your password">
+</div>
+<div class="flex items-center justify-between">
+<label class="flex items-center">
+<input type="checkbox" id="rememberMe" class="mr-2">
+<span class="text-sm text-gray-600">Remember me</span>
+</label>
+<a href="#" class="text-sm text-primary hover:underline">Forgot password?</a>
+</div>
+<button type="submit" class="w-full py-2 bg-primary text-white font-medium !rounded-button whitespace-nowrap">
+Login
+</button>
+<div class="text-center text-sm text-gray-600">
+Don't have an account?
+<a href="https://readdy.ai/home/cfc9b469-1ca5-4e36-a350-6ecb24f1c8f5/85564853-4a93-4935-bbae-2ff418598f74" data-readdy="true" class="text-primary hover:underline">Register now</a>
+</div>
+</form>
+</div>
+</div>`;
+        document.body.insertAdjacentHTML("beforeend", loginModal);
+        const loginBtn = document.getElementById("loginBtn");
+        const modal = document.getElementById("loginModal");
+        const closeBtn = document.getElementById("closeLoginModal");
+        const loginForm = document.getElementById("loginForm");
+        loginBtn.addEventListener("click", () => {
+          modal.classList.remove("hidden");
+          document.body.style.overflow = "hidden";
+        });
+        closeBtn.addEventListener("click", () => {
+          modal.classList.add("hidden");
+          document.body.style.overflow = "";
+        });
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) {
+            modal.classList.add("hidden");
+            document.body.style.overflow = "";
+          }
+        });
+        loginForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const email = document.getElementById("loginEmail").value;
+          const password = document.getElementById("loginPassword").value;
+          const rememberMe = document.getElementById("rememberMe").checked;
+          // Here you can handle the login logic
+          console.log("Login attempt:", { email, password, rememberMe });
+        });
+        // Calendar day selection
+        const calendarDays = document.querySelectorAll(
+          ".calendar-day:not(.day-disabled)"
+        );
+        calendarDays.forEach((day) => {
+          day.addEventListener("click", function () {
+            // Remove selected class from all days
+            calendarDays.forEach((d) => d.classList.remove("day-selected"));
+            // Add selected class to clicked day
+            day.classList.add("day-selected");
+          });
+        });
+        // Time slot selection
+        const timeSlots = document.querySelectorAll(
+          ".time-slot:not(.slot-disabled)"
+        );
+        timeSlots.forEach((slot) => {
+          slot.addEventListener("click", function () {
+            // Remove selected class from all slots
+            timeSlots.forEach((s) => s.classList.remove("slot-selected"));
+            // Add selected class to clicked slot
+            slot.classList.add("slot-selected");
+          });
+        });
+        // FAQ accordion
+        const faqButtons = document.querySelectorAll(".faq-button");
+        faqButtons.forEach((button) => {
+          button.addEventListener("click", function () {
+            const content = this.nextElementSibling;
+            const icon = this.querySelector("i");
+            if (content.style.maxHeight) {
+              content.style.maxHeight = null;
+              icon.classList.replace(
+                "ri-arrow-down-s-line",
+                "ri-arrow-right-s-line"
+              );
+            } else {
+              content.style.maxHeight = content.scrollHeight + "px";
+              icon.classList.replace(
+                "ri-arrow-right-s-line",
+                "ri-arrow-down-s-line"
+              );
+            }
+          });
+        });
+      });
+      document.addEventListener("DOMContentLoaded", function () {
+        // Mobile menu toggle
+        const menuButton = document.querySelector(".md\\:hidden");
+        menuButton.addEventListener("click", function () {
+          const mobileMenu = document.createElement("div");
+          mobileMenu.className =
+            "fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-end";
+          mobileMenu.innerHTML = `
+<div class="bg-white w-64 h-full overflow-y-auto shadow-xl transform transition-transform">
+<div class="p-4 border-b">
+<div class="flex justify-between items-center">
+<h3 class="text-lg font-semibold">Menu</h3>
+<button class="mobile-close-btn w-8 h-8 flex items-center justify-center text-gray-500">
+<i class="ri-close-line ri-lg"></i>
+</button>
+</div>
+</div>
+<div class="p-4">
+<nav class="space-y-4">
+<a href="#" class="block py-2 text-gray-800 hover:text-primary">Home</a>
+<a href="#" class="block py-2 text-gray-800 hover:text-primary">Poojas</a>
+<a href="#" class="block py-2 text-gray-800 hover:text-primary">About Temple</a>
+<a href="#" class="block py-2 text-gray-800 hover:text-primary">Contact</a>
+</nav>
+<div class="mt-6 pt-6 border-t">
+
+<button class="w-full mb-2 px-4 py-2 border border-primary text-primary hover:bg-primary hover:text-white transition-colors rounded">Login</button>
+<button class="w-full px-4 py-2 bg-primary text-white hover:bg-primary/90 transition-colors rounded">Register</button>
+</div>
+</div>
+</div>
+`;
+          document.body.appendChild(mobileMenu);
+          document.body.style.overflow = "hidden";
+          // Close mobile menu
+          const closeBtn = mobileMenu.querySelector(".mobile-close-btn");
+          closeBtn.addEventListener("click", function () {
+            document.body.removeChild(mobileMenu);
+            document.body.style.overflow = "";
+          });
+          // Close when clicking outside
+          mobileMenu.addEventListener("click", function (e) {
+            if (e.target === mobileMenu) {
+              document.body.removeChild(mobileMenu);
+              document.body.style.overflow = "";
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

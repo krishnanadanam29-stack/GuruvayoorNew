@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GVR E-DARSHAN - Online Pooja Booking</title>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>tailwind.config={theme:{extend:{colors:{primary:'#9b5c2e',secondary:'#f5e1b9'},borderRadius:{'none':'0px','sm':'4px',DEFAULT:'8px','md':'12px','lg':'16px','xl':'20px','2xl':'24px','3xl':'32px','full':'9999px','button':'8px'}}}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Tiro+Devanagari+Sanskrit:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<style>
+:where([class^="ri-"])::before { content: "\f3c2"; }
+body {
+font-family: 'Poppins', sans-serif;
+background-color: #fefefe;
+}
+.sanskrit-font {
+font-family: 'Tiro Devanagari Sanskrit', serif;
+}
+.calendar-day {
+width: 40px;
+height: 40px;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+transition: all 0.2s;
+}
+.calendar-day:hover:not(.day-disabled) {
+background-color: #f5e1b9;
+}
+.day-available {
+color: #1f2937;
+}
+.day-limited {
+background-color: #fbf7e8;
+color: #9b5c2e;
+}
+.day-selected {
+background-color: #9b5c2e;
+color: white;
+}
+.day-disabled {
+color: #d1d5db;
+cursor: not-allowed;
+}
+.time-slot {
+transition: all 0.2s;
+}
+.time-slot:hover:not(.slot-disabled) {
+background-color: #f5e1b9;
+}
+.slot-available {
+border: 1px solid #e5e7eb;
+}
+.slot-selected {
+background-color: #9b5c2e;
+color: white;
+border: 1px solid #9b5c2e;
+}
+.slot-disabled {
+background-color: #f3f4f6;
+color: #9ca3af;
+cursor: not-allowed;
+}
+input[type="radio"] {
+appearance: none;
+-webkit-appearance: none;
+width: 20px;
+height: 20px;
+border: 2px solid #d1d5db;
+border-radius: 50%;
+outline: none;
+cursor: pointer;
+}
+input[type="radio"]:checked {
+border: 5px solid #9b5c2e;
+background-color: white;
+}
+input[type="checkbox"] {
+appearance: none;
+-webkit-appearance: none;
+width: 20px;
+height: 20px;
+border: 2px solid #d1d5db;
+border-radius: 4px;
+outline: none;
+cursor: pointer;
+}
+input[type="checkbox"]:checked {
+background-color: #9b5c2e;
+border-color: #9b5c2e;
+position: relative;
+}
+input[type="checkbox"]:checked::after {
+content: "";
+position: absolute;
+width: 5px;
+height: 10px;
+border: solid white;
+border-width: 0 2px 2px 0;
+top: 2px;
+left: 6px;
+transform: rotate(45deg);
+}
+.custom-switch {
+position: relative;
+display: inline-block;
+width: 50px;
+height: 24px;
+}
+.custom-switch input {
+opacity: 0;
+width: 0;
+height: 0;
+}
+.switch-slider {
+position: absolute;
+cursor: pointer;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background-color: #e5e7eb;
+transition: .4s;
+border-radius: 24px;
+}
+.switch-slider:before {
+position: absolute;
+content: "";
+height: 18px;
+width: 18px;
+left: 3px;
+bottom: 3px;
+background-color: white;
+transition: .4s;
+border-radius: 50%;
+}
+input:checked + .switch-slider {
+background-color: #9b5c2e;
+}
+input:checked + .switch-slider:before {
+transform: translateX(26px);
+}
+.progress-step {
+position: relative;
+}
+.progress-step::after {
+content: '';
+position: absolute;
+top: 12px;
+left: 50%;
+width: 100%;
+height: 2px;
+background-color: #e5e7eb;
+z-index: -1;
+}
+.progress-step:last-child::after {
+display: none;
+}
+.step-active .step-circle {
+background-color: #9b5c2e;
+color: white;
+}
+.step-completed .step-circle {
+background-color: #9b5c2e;
+color: white;
+}
+.step-completed::after {
+background-color: #9b5c2e;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+-webkit-appearance: none;
+margin: 0;
+}
+.custom-range {
+-webkit-appearance: none;
+width: 100%;
+height: 6px;
+background: #e5e7eb;
+border-radius: 5px;
+outline: none;
+}
+.custom-range::-webkit-slider-thumb {
+-webkit-appearance: none;
+appearance: none;
+width: 18px;
+height: 18px;
+background: #9b5c2e;
+border-radius: 50%;
+cursor: pointer;
+}
+.custom-range::-moz-range-thumb {
+width: 18px;
+height: 18px;
+background: #9b5c2e;
+border-radius: 50%;
+cursor: pointer;
+border: none;
+}
+</style>
+</head>
+<body>
+<!-- Header -->
+<header class="bg-white shadow-sm sticky top-0 z-50">
+<div class="container mx-auto px-4 py-3 flex items-center justify-between">
+<div class="flex items-center">
+<div class="w-10 h-10 flex items-center justify-center text-primary mr-2">
+<i class="ri-om-line ri-2x"></i>
+</div>
+<h1 class="text-xl font-bold text-primary sanskrit-font">GVR E-DARSHAN</h1>
+</div>
+<nav class="hidden md:flex space-x-6">
+<a href="#" class="text-gray-800 hover:text-primary font-medium">Home</a>
+<a href="#" class="text-gray-800 hover:text-primary font-medium">Poojas</a>
+<a href="#" class="text-gray-800 hover:text-primary font-medium">About Temple</a>
+<a href="#" class="text-gray-800 hover:text-primary font-medium">Contact</a>
+</nav>
+<div class="flex items-center space-x-4">
+<div class="hidden md:flex items-center border rounded-button overflow-hidden">
+<button class="px-3 py-1 bg-primary text-white !rounded-button whitespace-nowrap">English</button>
+<button class="px-3 py-1 text-gray-700 !rounded-button whitespace-nowrap">Malayalam</button>
+</div>
+<button id="loginBtn" class="hidden md:block px-4 py-2 border border-primary text-primary hover:bg-primary hover:text-white transition-colors !rounded-button whitespace-nowrap">Login</button>
+<button class="hidden md:block px-4 py-2 bg-primary text-white hover:bg-primary/90 transition-colors !rounded-button whitespace-nowrap">Register</button>
+<button class="md:hidden w-10 h-10 flex items-center justify-center text-gray-700">
+<i class="ri-menu-line ri-lg"></i>
+</button>
+</div>
+</div>
+</header>
+<!-- Hero Banner -->
+<section class="relative">
+<div style="background-image: url('https://readdy.ai/api/search-image?query=Beautiful%20majestic%20Guruvayoor%20Temple%20in%20Kerala%2C%20India%20with%20ornate%20architecture%2C%20golden%20temple%20spires%2C%20traditional%20Kerala%20style%20architecture%2C%20peaceful%20atmosphere%2C%20devotional%20setting%2C%20warm%20golden%20light%2C%20clear%20blue%20sky%2C%20high%20quality%20professional%20photography&width=1920&height=600&seq=1&orientation=landscape');" class="w-full h-[400px] md:h-[500px] bg-cover bg-center bg-no-repeat object-top">
+<div class="absolute inset-0 bg-black/40"></div>
+<div class="container mx-auto px-4 h-full flex flex-col justify-center items-center relative z-10">
+<h1 class="text-3xl md:text-5xl text-white font-bold mb-4 text-center sanskrit-font">Sri Guruvayoorappan Temple</h1>
+<p class="text-xl text-white mb-8 text-center max-w-2xl">Experience divine blessings through online pooja bookings at the sacred abode of Lord Krishna</p>
+<div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+<button class="px-6 py-3 bg-primary text-white text-lg font-medium !rounded-button whitespace-nowrap">
+Book Pooja Now
+</button>
+<button class="px-6 py-3 bg-white text-primary text-lg font-medium !rounded-button whitespace-nowrap">
+View Temple Timings
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Booking Process -->
+<section class="py-10 bg-white">
+<div class="container mx-auto px-4">
+<h2 class="text-2xl md:text-3xl font-bold text-center mb-8">Pooja Booking Process</h2>
+<div class="flex flex-wrap justify-center mb-12">
+<div class="w-full md:w-4/5 lg:w-3/4">
+<div class="flex flex-col md:flex-row justify-between relative">
+<div class="progress-step step-active flex flex-col items-center mb-6 md:mb-0 w-1/4">
+<div class="step-circle w-10 h-10 flex items-center justify-center rounded-full bg-primary text-white mb-2">1</div>
+<span class="text-sm text-center">Select Date</span>
+</div>
+<div class="progress-step flex flex-col items-center mb-6 md:mb-0 w-1/4">
+<div class="step-circle w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-600 mb-2">2</div>
+<span class="text-sm text-center">Choose Pooja</span>
+</div>
+<div class="progress-step flex flex-col items-center mb-6 md:mb-0 w-1/4">
+<div class="step-circle w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-600 mb-2">3</div>
+<span class="text-sm text-center">Fill Details</span>
+</div>
+<div class="progress-step flex flex-col items-center w-1/4">
+<div class="step-circle w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-600 mb-2">4</div>
+<span class="text-sm text-center">Payment</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Date Selection -->
+<div class="bg-white rounded-lg shadow-md p-6 mb-8">
+<h3 class="text-xl font-semibold mb-4">Select Date for Pooja</h3>
+<div class="flex flex-col md:flex-row gap-6">
+<div class="w-full md:w-1/2">
+<div class="mb-4">
+<div class="flex justify-between items-center mb-4">
+<h4 class="text-lg font-medium">April 2025</h4>
+<div class="flex space-x-2">
+<button class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100">
+<i class="ri-arrow-left-s-line"></i>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100">
+<i class="ri-arrow-right-s-line"></i>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-7 gap-1 mb-2">
+<div class="text-center text-sm text-gray-500">Sun</div>
+<div class="text-center text-sm text-gray-500">Mon</div>
+<div class="text-center text-sm text-gray-500">Tue</div>
+<div class="text-center text-sm text-gray-500">Wed</div>
+<div class="text-center text-sm text-gray-500">Thu</div>
+<div class="text-center text-sm text-gray-500">Fri</div>
+<div class="text-center text-sm text-gray-500">Sat</div>
+</div>
+<div class="grid grid-cols-7 gap-1">
+<div class="calendar-day day-disabled">30</div>
+<div class="calendar-day day-disabled">31</div>
+<div class="calendar-day day-available">1</div>
+<div class="calendar-day day-available">2</div>
+<div class="calendar-day day-available">3</div>
+<div class="calendar-day day-available">4</div>
+<div class="calendar-day day-available">5</div>
+<div class="calendar-day day-available">6</div>
+<div class="calendar-day day-available">7</div>
+<div class="calendar-day day-available">8</div>
+<div class="calendar-day day-available">9</div>
+<div class="calendar-day day-available">10</div>
+<div class="calendar-day day-available">11</div>
+<div class="calendar-day day-available">12</div>
+<div class="calendar-day day-available">13</div>
+<div class="calendar-day day-available">14</div>
+<div class="calendar-day day-available">15</div>
+<div class="calendar-day day-available">16</div>
+<div class="calendar-day day-available">17</div>
+<div class="calendar-day day-available">18</div>
+<div class="calendar-day day-available">19</div>
+<div class="calendar-day day-available">20</div>
+<div class="calendar-day day-available">21</div>
+<div class="calendar-day day-available">22</div>
+<div class="calendar-day day-available">23</div>
+<div class="calendar-day day-available">24</div>
+<div class="calendar-day day-available">25</div>
+<div class="calendar-day day-available">26</div>
+<div class="calendar-day day-available">27</div>
+<div class="calendar-day day-available">28</div>
+<div class="calendar-day day-available">29</div>
+<div class="calendar-day day-selected">30</div>
+<div class="calendar-day day-limited">1</div>
+<div class="calendar-day day-limited">2</div>
+<div class="calendar-day day-limited">3</div>
+</div>
+</div>
+<div class="flex items-center space-x-4 mt-4">
+<div class="flex items-center">
+<div class="w-4 h-4 bg-white border border-gray-300 rounded-full mr-2"></div>
+<span class="text-sm">Available</span>
+</div>
+<div class="flex items-center">
+<div class="w-4 h-4 bg-primary rounded-full mr-2"></div>
+<span class="text-sm">Selected</span>
+</div>
+<div class="flex items-center">
+<div class="w-4 h-4 bg-[#fbf7e8] rounded-full mr-2"></div>
+<span class="text-sm">Limited Slots</span>
+</div>
+</div>
+</div>
+<div class="w-full md:w-1/2">
+<h4 class="text-lg font-medium mb-4">Available Time Slots for April 30, 2025</h4>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+<div class="time-slot slot-available py-2 px-3 rounded text-center cursor-pointer">
+5:00 AM - 6:00 AM
+</div>
+<div class="time-slot slot-available py-2 px-3 rounded text-center cursor-pointer">
+6:00 AM - 7:00 AM
+</div>
+<div class="time-slot slot-selected py-2 px-3 rounded text-center cursor-pointer">
+7:00 AM - 8:00 AM
+</div>
+<div class="time-slot slot-available py-2 px-3 rounded text-center cursor-pointer">
+8:00 AM - 9:00 AM
+</div>
+<div class="time-slot slot-available py-2 px-3 rounded text-center cursor-pointer">
+9:00 AM - 10:00 AM
+</div>
+<div class="time-slot slot-disabled py-2 px-3 rounded text-center">
+10:00 AM - 11:00 AM
+</div>
+<div class="time-slot slot-available py-2 px-3 rounded text-center cursor-pointer">
+11:00 AM - 12:00 PM
+</div>
+<div class="time-slot slot-available py-2 px-3 rounded text-center cursor-pointer">
+4:00 PM - 5:00 PM
+</div>
+<div class="time-slot slot-available py-2 px-3 rounded text-center cursor-pointer">
+5:00 PM - 6:00 PM
+</div>
+<div class="time-slot slot-available py-2 px-3 rounded text-center cursor-pointer">
+6:00 PM - 7:00 PM
+</div>
+<div class="time-slot slot-disabled py-2 px-3 rounded text-center">
+7:00 PM - 8:00 PM
+</div>
+<div class="time-slot slot-available py-2 px-3 rounded text-center cursor-pointer">
+8:00 PM - 9:00 PM
+</div>
+</div>
+<div class="mt-6">
+<p class="text-sm text-gray-600 mb-2">Selected: <span class="font-medium">April 30, 2025 at 7:00 AM</span></p>
+<button class="w-full py-3 bg-primary text-white font-medium !rounded-button whitespace-nowrap">
+Continue to Select Pooja
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Pooja Selection -->
+<div class="bg-white rounded-lg shadow-md p-6 mb-8">
+<h3 class="text-xl font-semibold mb-4">Choose Pooja Type</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<div class="border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+<div class="h-48 bg-cover bg-center" style="background-image: url('https://readdy.ai/api/search-image?query=Traditional%20Hindu%20pooja%20ritual%20with%20oil%20lamps%2C%20flowers%2C%20and%20offerings%2C%20priest%20performing%20ceremony%20at%20Guruvayoor%20temple%2C%20devotional%20atmosphere%2C%20soft%20warm%20lighting%2C%20detailed%20view%20of%20traditional%20offerings%20and%20rituals%2C%20professional%20photography%20with%20clear%20details&width=400&height=300&seq=2&orientation=landscape')"></div>
+<div class="p-4">
+<div class="flex justify-between items-start mb-2">
+<h4 class="text-lg font-medium">Abhishekam</h4>
+<span class="bg-secondary/30 text-primary px-2 py-1 rounded text-sm">₹1,100</span>
+</div>
+<p class="text-sm text-gray-600 mb-3">Sacred bathing ritual of the deity with various auspicious substances like milk, honey, etc.</p>
+<div class="flex justify-between text-sm text-gray-500 mb-4">
+<span class="flex items-center">
+<i class="ri-time-line mr-1"></i> 45 minutes
+</span>
+<span class="flex items-center">
+<i class="ri-user-line mr-1"></i> Max 4 names
+</span>
+</div>
+<button class="w-full py-2 bg-primary text-white !rounded-button whitespace-nowrap">Select</button>
+</div>
+</div>
+<div class="border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+<div class="h-48 bg-cover bg-center" style="background-image: url('https://readdy.ai/api/search-image?query=Traditional%20Hindu%20archana%20ritual%20with%20flowers%20and%20offerings%20at%20Guruvayoor%20temple%2C%20priest%20chanting%20mantras%2C%20devotional%20atmosphere%20with%20incense%20smoke%2C%20soft%20warm%20lighting%2C%20detailed%20view%20of%20traditional%20flower%20offerings%2C%20professional%20photography%20with%20clear%20details&width=400&height=300&seq=3&orientation=landscape')"></div>
+<div class="p-4">
+<div class="flex justify-between items-start mb-2">
+<h4 class="text-lg font-medium">Pushpanjali</h4>
+<span class="bg-secondary/30 text-primary px-2 py-1 rounded text-sm">₹500</span>
+</div>
+<p class="text-sm text-gray-600 mb-3">Offering of flowers to the deity while chanting sacred mantras and prayers.</p>
+<div class="flex justify-between text-sm text-gray-500 mb-4">
+<span class="flex items-center">
+<i class="ri-time-line mr-1"></i> 20 minutes
+</span>
+<span class="flex items-center">
+<i class="ri-user-line mr-1"></i> Max 2 names
+</span>
+</div>
+<button class="w-full py-2 border border-primary text-primary hover:bg-primary hover:text-white transition-colors !rounded-button whitespace-nowrap">Select</button>
+</div>
+</div>
+<div class="border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+<div class="h-48 bg-cover bg-center" style="background-image: url('https://readdy.ai/api/search-image?query=Traditional%20Hindu%20Sahasranamam%20ritual%20at%20Guruvayoor%20temple%2C%20priest%20reciting%20mantras%2C%20devotional%20atmosphere%20with%20oil%20lamps%20and%20incense%2C%20warm%20lighting%2C%20detailed%20view%20of%20traditional%20offerings%20and%20ritual%20items%2C%20professional%20photography%20with%20clear%20details&width=400&height=300&seq=4&orientation=landscape')"></div>
+<div class="p-4">
+<div class="flex justify-between items-start mb-2">
+<h4 class="text-lg font-medium">Sahasranamam</h4>
+<span class="bg-secondary/30 text-primary px-2 py-1 rounded text-sm">₹1,500</span>
+</div>
+<p class="text-sm text-gray-600 mb-3">Recitation of the thousand names of the deity with appropriate offerings.</p>
+<div class="flex justify-between text-sm text-gray-500 mb-4">
+<span class="flex items-center">
+<i class="ri-time-line mr-1"></i> 60 minutes
+</span>
+<span class="flex items-center">
+<i class="ri-user-line mr-1"></i> Max 5 names
+</span>
+</div>
+<button class="w-full py-2 border border-primary text-primary hover:bg-primary hover:text-white transition-colors !rounded-button whitespace-nowrap">Select</button>
+</div>
+</div>
+<div class="border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+<div class="h-48 bg-cover bg-center" style="background-image: url('https://readdy.ai/api/search-image?query=Traditional%20Hindu%20Naivedyam%20offering%20ritual%20at%20Guruvayoor%20temple%2C%20priest%20offering%20food%20to%20deity%2C%20devotional%20atmosphere%20with%20lamps%20and%20incense%2C%20warm%20lighting%2C%20detailed%20view%20of%20traditional%20food%20offerings%20on%20banana%20leaf%2C%20professional%20photography%20with%20clear%20details&width=400&height=300&seq=5&orientation=landscape')"></div>
+<div class="p-4">
+<div class="flex justify-between items-start mb-2">
+<h4 class="text-lg font-medium">Naivedyam</h4>
+<span class="bg-secondary/30 text-primary px-2 py-1 rounded text-sm">₹750</span>
+</div>
+<p class="text-sm text-gray-600 mb-3">Sacred food offering to the deity, prepared according to traditional recipes.</p>
+<div class="flex justify-between text-sm text-gray-500 mb-4">
+<span class="flex items-center">
+<i class="ri-time-line mr-1"></i> 30 minutes
+</span>
+<span class="flex items-center">
+<i class="ri-user-line mr-1"></i> Max 3 names
+</span>
+</div>
+<button class="w-full py-2 border border-primary text-primary hover:bg-primary hover:text-white transition-colors !rounded-button whitespace-nowrap">Select</button>
+</div>
+</div>
+<div class="border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+<div class="h-48 bg-cover bg-center" style="background-image: url('https://readdy.ai/api/search-image?query=Traditional%20Hindu%20Udayasthamana%20pooja%20ritual%20at%20Guruvayoor%20temple%2C%20elaborate%20ceremony%20with%20multiple%20priests%2C%20devotional%20atmosphere%20with%20many%20oil%20lamps%20and%20offerings%2C%20warm%20lighting%2C%20detailed%20view%20of%20traditional%20ritual%20items%2C%20professional%20photography%20with%20clear%20details&width=400&height=300&seq=6&orientation=landscape')"></div>
+<div class="p-4">
+<div class="flex justify-between items-start mb-2">
+<h4 class="text-lg font-medium">Udayasthamana Pooja</h4>
+<span class="bg-secondary/30 text-primary px-2 py-1 rounded text-sm">₹5,100</span>
+</div>
+<p class="text-sm text-gray-600 mb-3">Special full-day worship from sunrise to sunset with elaborate rituals.</p>
+<div class="flex justify-between text-sm text-gray-500 mb-4">
+<span class="flex items-center">
+<i class="ri-time-line mr-1"></i> Full day
+</span>
+<span class="flex items-center">
+<i class="ri-user-line mr-1"></i> Max 10 names
+</span>
+</div>
+<button class="w-full py-2 border border-primary text-primary hover:bg-primary hover:text-white transition-colors !rounded-button whitespace-nowrap">Select</button>
+</div>
+</div>
+<div class="border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+<div class="h-48 bg-cover bg-center" style="background-image: url('https://readdy.ai/api/search-image?query=Traditional%20Hindu%20Tulabharam%20ritual%20at%20Guruvayoor%20temple%2C%20weighing%20ceremony%20with%20devotee%20on%20one%20side%20of%20scale%20and%20offerings%20on%20other%2C%20devotional%20atmosphere%20with%20lamps%20and%20incense%2C%20warm%20lighting%2C%20detailed%20view%20of%20traditional%20weighing%20ritual%2C%20professional%20photography%20with%20clear%20details&width=400&height=300&seq=7&orientation=landscape')"></div>
+<div class="p-4">
+<div class="flex justify-between items-start mb-2">
+<h4 class="text-lg font-medium">Tulabharam</h4>
+<span class="bg-secondary/30 text-primary px-2 py-1 rounded text-sm">₹2,500+</span>
+</div>
+<p class="text-sm text-gray-600 mb-3">Traditional weighing ceremony where devotee is weighed against offerings.</p>
+<div class="flex justify-between text-sm text-gray-500 mb-4">
+<span class="flex items-center">
+<i class="ri-time-line mr-1"></i> 90 minutes
+</span>
+<span class="flex items-center">
+<i class="ri-user-line mr-1"></i> 1 person
+</span>
+</div>
+<button class="w-full py-2 border border-primary text-primary hover:bg-primary hover:text-white transition-colors !rounded-button whitespace-nowrap">Select</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Booking Form -->
+<div class="bg-white rounded-lg shadow-md p-6 mb-8">
+<h3 class="text-xl font-semibold mb-4">Enter Devotee Details</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="md:col-span-2">
+<h4 class="text-lg font-medium mb-4">Selected Pooja: <span class="text-primary">Abhishekam</span> on <span class="text-primary">April 30, 2025 at 7:00 AM</span></h4>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Full Name *</label>
+<input type="text" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="Enter your full name">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Email Address *</label>
+<input type="email" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="Enter your email address">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Mobile Number *</label>
+<input type="tel" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="Enter your mobile number">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Gothram (Optional)</label>
+<input type="text" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="Enter your gothram if known">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Nakshatra/Star (Optional)</label>
+<select class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none pr-8">
+<option value="">Select your nakshatra</option>
+<option value="Ashwini">Ashwini</option>
+<option value="Bharani">Bharani</option>
+<option value="Krittika">Krittika</option>
+<option value="Rohini">Rohini</option>
+<option value="Mrigashirsha">Mrigashirsha</option>
+<option value="Ardra">Ardra</option>
+<option value="Punarvasu">Punarvasu</option>
+<option value="Pushya">Pushya</option>
+<option value="Ashlesha">Ashlesha</option>
+<option value="Magha">Magha</option>
+<option value="Purva Phalguni">Purva Phalguni</option>
+<option value="Uttara Phalguni">Uttara Phalguni</option>
+<option value="Hasta">Hasta</option>
+<option value="Chitra">Chitra</option>
+<option value="Swati">Swati</option>
+<option value="Vishakha">Vishakha</option>
+<option value="Anuradha">Anuradha</option>
+<option value="Jyeshtha">Jyeshtha</option>
+<option value="Mula">Mula</option>
+<option value="Purva Ashadha">Purva Ashadha</option>
+<option value="Uttara Ashadha">Uttara Ashadha</option>
+<option value="Shravana">Shravana</option>
+<option value="Dhanishta">Dhanishta</option>
+<option value="Shatabhisha">Shatabhisha</option>
+<option value="Purva Bhadrapada">Purva Bhadrapada</option>
+<option value="Uttara Bhadrapada">Uttara Bhadrapada</option>
+<option value="Revati">Revati</option>
+</select>
+</div>
+<div class="md:col-span-2">
+<label class="block text-sm font-medium text-gray-700 mb-1">Names for Pooja Sankalpa (Max 4) *</label>
+<div class="space-y-3">
+<input type="text" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="Name 1">
+<input type="text" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="Name 2 (Optional)">
+<div class="flex items-center">
+<button class="text-primary flex items-center">
+<i class="ri-add-line mr-1"></i> Add more names
+</button>
+</div>
+</div>
+</div>
+<div class="md:col-span-2">
+<label class="block text-sm font-medium text-gray-700 mb-1">Special Requirements (Optional)</label>
+<textarea class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" rows="3" placeholder="Any special requests or requirements"></textarea>
+</div>
+<div class="md:col-span-2">
+<label class="flex items-center">
+<input type="checkbox" class="mr-2">
+<span class="text-sm">I agree to the <a href="#" class="text-primary">terms and conditions</a> of the temple</span>
+</label>
+</div>
+<div class="md:col-span-2">
+<button class="px-6 py-3 bg-primary text-white font-medium !rounded-button whitespace-nowrap">
+Continue to Payment
+</button>
+</div>
+</div>
+</div>
+<!-- Payment Section -->
+<div class="bg-white rounded-lg shadow-md p-6">
+<h3 class="text-xl font-semibold mb-4">Payment Details</h3>
+<div class="flex flex-col md:flex-row gap-6">
+<div class="w-full md:w-2/3">
+<div class="mb-6">
+<h4 class="text-lg font-medium mb-4">Select Payment Method</h4>
+<div class="space-y-3">
+<label class="flex items-center p-3 border rounded cursor-pointer hover:bg-gray-50">
+<input type="radio" name="payment_method" class="mr-3" checked>
+<div class="flex items-center">
+<div class="w-8 h-8 flex items-center justify-center mr-3 text-blue-500">
+<i class="ri-bank-card-fill ri-lg"></i>
+</div>
+<span>Credit/Debit Card</span>
+</div>
+</label>
+<label class="flex items-center p-3 border rounded cursor-pointer hover:bg-gray-50">
+<input type="radio" name="payment_method" class="mr-3">
+<div class="flex items-center">
+<div class="w-8 h-8 flex items-center justify-center mr-3 text-green-500">
+<i class="ri-bank-fill ri-lg"></i>
+</div>
+<span>Net Banking</span>
+</div>
+</label>
+<label class="flex items-center p-3 border rounded cursor-pointer hover:bg-gray-50">
+<input type="radio" name="payment_method" class="mr-3">
+<div class="flex items-center">
+<div class="w-8 h-8 flex items-center justify-center mr-3 text-blue-600">
+<i class="ri-paypal-fill ri-lg"></i>
+</div>
+<span>PayPal</span>
+</div>
+</label>
+<label class="flex items-center p-3 border rounded cursor-pointer hover:bg-gray-50">
+<input type="radio" name="payment_method" class="mr-3">
+<div class="flex items-center">
+<div class="w-8 h-8 flex items-center justify-center mr-3 text-purple-600">
+<i class="ri-smartphone-fill ri-lg"></i>
+</div>
+<span>UPI Payment</span>
+</div>
+</label>
+</div>
+</div>
+<div>
+<h4 class="text-lg font-medium mb-4">Card Details</h4>
+<div class="space-y-4">
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Card Number *</label>
+<div class="relative">
+<input type="text" class="w-full pl-10 pr-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="1234 5678 9012 3456">
+<div class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+<i class="ri-bank-card-line"></i>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Expiry Date *</label>
+<input type="text" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="MM/YY">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">CVV *</label>
+<div class="relative">
+<input type="password" class="w-full pl-10 pr-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="123">
+<div class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+<i class="ri-lock-line"></i>
+</div>
+</div>
+</div>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Cardholder Name *</label>
+<input type="text" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="Enter name as on card">
+</div>
+</div>
+</div>
+</div>
+<div class="w-full md:w-1/3">
+<div class="bg-gray-50 p-4 rounded-lg">
+<h4 class="text-lg font-medium mb-4">Order Summary</h4>
+<div class="space-y-3 mb-4">
+<div class="flex justify-between">
+<span class="text-gray-600">Pooja Type</span>
+<span class="font-medium">Abhishekam</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600">Date & Time</span>
+<span class="font-medium">Apr 30, 7:00 AM</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600">Number of Names</span>
+<span class="font-medium">2</span>
+</div>
+<div class="border-t my-2"></div>
+<div class="flex justify-between">
+<span class="text-gray-600">Pooja Fee</span>
+<span class="font-medium">₹1,100.00</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600">Temple Development</span>
+<span class="font-medium">₹100.00</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600">Convenience Fee</span>
+<span class="font-medium">₹50.00</span>
+</div>
+<div class="border-t my-2"></div>
+<div class="flex justify-between text-lg font-medium">
+<span>Total Amount</span>
+<span class="text-primary">₹1,250.00</span>
+</div>
+</div>
+<div class="mb-4">
+<label class="flex items-center">
+<input type="checkbox" class="mr-2" checked>
+<span class="text-sm">Add ₹101 as additional donation</span>
+</label>
+</div>
+<button class="w-full py-3 bg-primary text-white font-medium !rounded-button whitespace-nowrap">
+Pay ₹1,351.00
+</button>
+<div class="mt-4 flex items-center justify-center text-sm text-gray-500">
+<i class="ri-lock-line mr-1"></i>
+<span>Secure Payment</span>
+</div>
+<div class="mt-4 flex justify-center space-x-3">
+<div class="w-8 h-8 flex items-center justify-center text-blue-700">
+<i class="ri-visa-fill ri-lg"></i>
+</div>
+<div class="w-8 h-8 flex items-center justify-center text-red-600">
+<i class="ri-mastercard-fill ri-lg"></i>
+</div>
+<div class="w-8 h-8 flex items-center justify-center text-green-600">
+<i class="ri-paypal-fill ri-lg"></i>
+</div>
+<div class="w-8 h-8 flex items-center justify-center text-blue-500">
+<i class="ri-bank-fill ri-lg"></i>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Confirmation Section (Hidden by default) -->
+<section class="py-10 bg-white hidden">
+<div class="container mx-auto px-4">
+<div class="max-w-3xl mx-auto bg-white rounded-lg shadow-md p-6">
+<div class="text-center mb-6">
+<div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+<i class="ri-check-line ri-2x text-green-500"></i>
+</div>
+<h2 class="text-2xl font-bold text-gray-800">Booking Confirmed!</h2>
+<p class="text-gray-600">Your pooja has been successfully booked</p>
+</div>
+<div class="bg-gray-50 p-4 rounded-lg mb-6">
+<h3 class="text-lg font-medium mb-4">Booking Details</h3>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<p class="text-sm text-gray-500">Booking Reference</p>
+<p class="font-medium">GVT25043007001</p>
+</div>
+<div>
+<p class="text-sm text-gray-500">Booking Date</p>
+<p class="font-medium">April 30, 2025</p>
+</div>
+<div>
+<p class="text-sm text-gray-500">Pooja Time</p>
+<p class="font-medium">7:00 AM - 7:45 AM</p>
+</div>
+<div>
+<p class="text-sm text-gray-500">Pooja Type</p>
+<p class="font-medium">Abhishekam</p>
+</div>
+<div>
+<p class="text-sm text-gray-500">Devotee Name</p>
+<p class="font-medium">Rajesh Menon</p>
+</div>
+<div>
+<p class="text-sm text-gray-500">Amount Paid</p>
+<p class="font-medium">₹1,351.00</p>
+</div>
+</div>
+</div>
+<div class="flex flex-col md:flex-row gap-6 mb-6">
+<div class="w-full md:w-1/2">
+<h3 class="text-lg font-medium mb-4">Temple Entry QR Code</h3>
+<div class="bg-white border p-4 rounded-lg flex items-center justify-center">
+<img src="https://readdy.ai/api/search-image?query=QR%20code%20on%20white%20background%2C%20simple%20black%20and%20white%20QR%20code%2C%20clear%20and%20scannable%2C%20high%20resolution%2C%20minimalist%20design&width=200&height=200&seq=8&orientation=squarish" alt="QR Code" class="w-48 h-48">
+</div>
+<p class="text-sm text-gray-500 text-center mt-2">Please show this QR code at the temple entrance</p>
+</div>
+<div class="w-full md:w-1/2">
+<h3 class="text-lg font-medium mb-4">Important Information</h3>
+<ul class="space-y-2 text-sm text-gray-600">
+<li class="flex items-start">
+<i class="ri-information-line text-primary mt-1 mr-2"></i>
+<span>Please arrive 30 minutes before your scheduled pooja time.</span>
+</li>
+<li class="flex items-start">
+<i class="ri-information-line text-primary mt-1 mr-2"></i>
+<span>Dress code: Traditional attire is recommended (dhoti/saree).</span>
+</li>
+<li class="flex items-start">
+<i class="ri-information-line text-primary mt-1 mr-2"></i>
+<span>Mobile phones and cameras are not allowed inside the temple.</span>
+</li>
+<li class="flex items-start">
+<i class="ri-information-line text-primary mt-1 mr-2"></i>
+<span>Prasadam will be provided after the pooja completion.</span>
+</li>
+</ul>
+</div>
+</div>
+<div class="flex flex-col md:flex-row gap-4 justify-center">
+<button class="px-6 py-2 bg-primary text-white font-medium !rounded-button whitespace-nowrap">
+<i class="ri-download-line mr-1"></i> Download Receipt
+</button>
+<button class="px-6 py-2 border border-primary text-primary hover:bg-primary hover:text-white transition-colors !rounded-button whitespace-nowrap">
+<i class="ri-mail-line mr-1"></i> Email Details
+</button>
+<button class="px-6 py-2 border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors !rounded-button whitespace-nowrap">
+<i class="ri-share-line mr-1"></i> Share
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Temple Information -->
+<section class="py-12 bg-gray-50">
+<div class="container mx-auto px-4">
+<h2 class="text-2xl md:text-3xl font-bold text-center mb-8">About Guruvayoor Temple</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+<div>
+<img src="https://readdy.ai/api/search-image?query=Guruvayoor%20Temple%20in%20Kerala%2C%20traditional%20Kerala%20architecture%2C%20beautiful%20temple%20structure%20with%20ornate%20details%2C%20golden%20temple%20spires%2C%20serene%20atmosphere%2C%20professional%20photography%20with%20clear%20details%2C%20devotional%20setting&width=600&height=400&seq=9&orientation=landscape" alt="Guruvayoor Temple" class="rounded-lg shadow-md w-full h-auto">
+</div>
+<div>
+<h3 class="text-xl font-semibold mb-4">The Divine Abode of Lord Krishna</h3>
+<p class="text-gray-600 mb-4">Guruvayoor Temple, also known as Guruvayur Sri Krishna Temple, is one of the most important and sacred pilgrimage centers in Kerala, India. The temple is dedicated to Lord Krishna, who is worshipped here in the form of Guruvayoorappan.</p>
+<p class="text-gray-600 mb-4">The temple's history dates back over 5,000 years, with the current structure being approximately 500 years old. The main deity is believed to have been worshipped by Lord Brahma himself and was eventually installed at Guruvayoor.</p>
+<p class="text-gray-600 mb-6">The temple follows strict traditional rituals and customs, with various poojas performed throughout the day. Devotees from across the world visit this sacred shrine to seek blessings and fulfill their vows.</p>
+<div class="flex flex-col sm:flex-row gap-4">
+<button class="px-5 py-2 bg-primary text-white font-medium !rounded-button whitespace-nowrap">
+Temple History
+</button>
+<button class="px-5 py-2 border border-primary text-primary hover:bg-primary hover:text-white transition-colors !rounded-button whitespace-nowrap">
+Daily Rituals
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Temple Timings -->
+<section class="py-12 bg-white">
+<div class="container mx-auto px-4">
+<h2 class="text-2xl md:text-3xl font-bold text-center mb-8">Temple Timings & Schedule</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-gray-50 rounded-lg p-6 shadow-sm">
+<h3 class="text-xl font-semibold mb-4 flex items-center">
+<div class="w-8 h-8 flex items-center justify-center rounded-full bg-primary/10 text-primary mr-2">
+<i class="ri-time-line"></i>
+</div>
+Daily Timings
+</h3>
+<div class="space-y-3">
+<div class="flex justify-between">
+<span class="text-gray-600">Morning Opening</span>
+<span class="font-medium">3:00 AM</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600">Afternoon Closing</span>
+<span class="font-medium">1:30 PM</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600">Evening Opening</span>
+<span class="font-medium">4:30 PM</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600">Night Closing</span>
+<span class="font-medium">9:00 PM</span>
+</div>
+</div>
+</div>
+<div class="bg-gray-50 rounded-lg p-6 shadow-sm">
+<h3 class="text-xl font-semibold mb-4 flex items-center">
+<div class="w-8 h-8 flex items-center justify-center rounded-full bg-primary/10 text-primary mr-2">
+<i class="ri-calendar-event-line"></i>
+</div>
+Major Rituals
+</h3>
+<div class="space-y-3">
+<div class="flex justify-between">
+<span class="text-gray-600">Nirmalya Darshanam</span>
+<span class="font-medium">3:00 AM</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600">Usha Pooja</span>
+<span class="font-medium">3:30 AM</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600">Seeveli</span>
+<span class="font-medium">9:00 AM</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600">Athazha Pooja</span>
+<span class="font-medium">8:30 PM</span>
+</div>
+</div>
+</div>
+<div class="bg-gray-50 rounded-lg p-6 shadow-sm">
+<h3 class="text-xl font-semibold mb-4 flex items-center">
+<div class="w-8 h-8 flex items-center justify-center rounded-full bg-primary/10 text-primary mr-2">
+<i class="ri-information-line"></i>
+</div>
+Special Notes
+</h3>
+<div class="space-y-3">
+<div class="flex items-start">
+<i class="ri-checkbox-circle-line text-primary mt-1 mr-2"></i>
+<span class="text-gray-600">Temple remains closed from 1:30 PM to 4:30 PM daily</span>
+</div>
+<div class="flex items-start">
+<i class="ri-checkbox-circle-line text-primary mt-1 mr-2"></i>
+<span class="text-gray-600">Special timings apply during major festivals</span>
+</div>
+<div class="flex items-start">
+<i class="ri-checkbox-circle-line text-primary mt-1 mr-2"></i>
+<span class="text-gray-600">Traditional dress code is mandatory</span>
+</div>
+<div class="flex items-start">
+<i class="ri-checkbox-circle-line text-primary mt-1 mr-2"></i>
+<span class="text-gray-600">Electronic devices are not permitted inside</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Testimonials -->
+<section class="py-12 bg-gray-50">
+<div class="container mx-auto px-4">
+<h2 class="text-2xl md:text-3xl font-bold text-center mb-8">Devotee Experiences</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-white rounded-lg p-6 shadow-sm">
+<div class="flex items-center mb-4">
+<div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary mr-3">
+<i class="ri-user-line ri-lg"></i>
+</div>
+<div>
+<h4 class="font-medium">Anand Krishnan</h4>
+<p class="text-sm text-gray-500">Mumbai, Maharashtra</p>
+</div>
+</div>
+<div class="mb-3">
+<div class="flex text-yellow-400">
+<i class="ri-star-fill"></i>
+<i class="ri-star-fill"></i>
+<i class="ri-star-fill"></i>
+<i class="ri-star-fill"></i>
+<i class="ri-star-fill"></i>
+</div>
+</div>
+<p class="text-gray-600">"The online booking system made my pilgrimage to Guruvayoor Temple so convenient. I could select the exact pooja time that worked for my family, and the confirmation process was seamless. The QR code entry made the temple visit smooth without any waiting."</p>
+</div>
+<div class="bg-white rounded-lg p-6 shadow-sm">
+<div class="flex items-center mb-4">
+<div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary mr-3">
+<i class="ri-user-line ri-lg"></i>
+</div>
+<div>
+<h4 class="font-medium">Lakshmi Priya</h4>
+<p class="text-sm text-gray-500">Bangalore, Karnataka</p>
+</div>
+</div>
+<div class="mb-3">
+<div class="flex text-yellow-400">
+<i class="ri-star-fill"></i>
+<i class="ri-star-fill"></i>
+<i class="ri-star-fill"></i>
+<i class="ri-star-fill"></i>
+<i class="ri-star-half-fill"></i>
+</div>
+</div>
+<p class="text-gray-600">"Being able to book the Sahasranamam pooja online for my parents' anniversary was a blessing. The website was easy to navigate, and I appreciated the detailed information about each pooja. The email confirmation with all details was very helpful for planning our trip."</p>
+</div>
+<div class="bg-white rounded-lg p-6 shadow-sm">
+<div class="flex items-center mb-4">
+<div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary mr-3">
+<i class="ri-user-line ri-lg"></i>
+</div>
+<div>
+<h4 class="font-medium">Suresh Nambiar</h4>
+<p class="text-sm text-gray-500">Chennai, Tamil Nadu</p>
+</div>
+</div>
+<div class="mb-3">
+<div class="flex text-yellow-400">
+<i class="ri-star-fill"></i>
+<i class="ri-star-fill"></i>
+<i class="ri-star-fill"></i>
+<i class="ri-star-fill"></i>
+<i class="ri-star-fill"></i>
+</div>
+</div>
+<p class="text-gray-600">"As an NRI visiting from the US, this online booking system was incredibly helpful. I could plan my temple visit months in advance, and the secure payment system gave me confidence. The temple staff were expecting us when we arrived, making the experience truly divine."</p>
+</div>
+</div>
+</div>
+</section>
+<!-- FAQ Section -->
+<section class="py-12 bg-white">
+<div class="container mx-auto px-4">
+<h2 class="text-2xl md:text-3xl font-bold text-center mb-8">Frequently Asked Questions</h2>
+<div class="max-w-3xl mx-auto">
+<div class="space-y-4">
+<div class="border rounded-lg overflow-hidden">
+<button class="flex justify-between items-center w-full p-4 text-left font-medium focus:outline-none bg-gray-50">
+<span>How far in advance can I book a pooja?</span>
+<i class="ri-arrow-down-s-line"></i>
+</button>
+<div class="p-4 bg-white">
+<p class="text-gray-600">You can book poojas up to 3 months in advance. For special occasions and major festivals, we recommend booking as early as possible as slots fill up quickly.</p>
+</div>
+</div>
+<div class="border rounded-lg overflow-hidden">
+<button class="flex justify-between items-center w-full p-4 text-left font-medium focus:outline-none">
+<span>Can I cancel or reschedule my pooja booking?</span>
+<i class="ri-arrow-right-s-line"></i>
+</button>
+</div>
+<div class="border rounded-lg overflow-hidden">
+<button class="flex justify-between items-center w-full p-4 text-left font-medium focus:outline-none">
+<span>What happens if I'm late for my scheduled pooja time?</span>
+<i class="ri-arrow-right-s-line"></i>
+</button>
+</div>
+<div class="border rounded-lg overflow-hidden">
+<button class="flex justify-between items-center w-full p-4 text-left font-medium focus:outline-none">
+<span>Can I add more names to my pooja after booking?</span>
+<i class="ri-arrow-right-s-line"></i>
+</button>
+</div>
+<div class="border rounded-lg overflow-hidden">
+<button class="flex justify-between items-center w-full p-4 text-left font-medium focus:outline-none">
+<span>Is prasadam provided after the pooja?</span>
+<i class="ri-arrow-right-s-line"></i>
+</button>
+</div>
+<div class="border rounded-lg overflow-hidden">
+<button class="flex justify-between items-center w-full p-4 text-left font-medium focus:outline-none">
+<span>What is the dress code for visiting the temple?</span>
+<i class="ri-arrow-right-s-line"></i>
+</button>
+</div>
+</div>
+<div class="text-center mt-8">
+<p class="text-gray-600 mb-4">Didn't find the answer you're looking for?</p>
+<button class="px-6 py-2 bg-primary text-white font-medium !rounded-button whitespace-nowrap">
+Contact Temple Office
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Help Button -->
+<div class="fixed bottom-6 right-6 z-50">
+<button class="w-14 h-14 bg-primary text-white rounded-full shadow-lg flex items-center justify-center hover:bg-primary/90 transition-colors">
+<i class="ri-question-line ri-lg"></i>
+</button>
+</div>
+<!-- Footer -->
+<footer class="bg-gray-800 text-white pt-12 pb-6">
+<div class="container mx-auto px-4">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+<div>
+<div class="flex items-center mb-4">
+<div class="w-10 h-10 flex items-center justify-center text-white mr-2">
+<i class="ri-om-line ri-2x"></i>
+</div>
+<h3 class="text-xl font-bold sanskrit-font">Guruvayoor Temple</h3>
+</div>
+<p class="text-gray-300 mb-4">The divine abode of Lord Krishna, welcoming devotees from across the world for centuries.</p>
+<div class="flex space-x-4">
+<a href="#" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-700 hover:bg-primary transition-colors">
+<i class="ri-facebook-fill"></i>
+</a>
+<a href="#" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-700 hover:bg-primary transition-colors">
+<i class="ri-twitter-x-fill"></i>
+</a>
+<a href="#" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-700 hover:bg-primary transition-colors">
+<i class="ri-instagram-fill"></i>
+</a>
+<a href="#" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-700 hover:bg-primary transition-colors">
+<i class="ri-youtube-fill"></i>
+</a>
+</div>
+</div>
+<div>
+<h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+<ul class="space-y-2">
+<li><a href="#" class="text-gray-300 hover:text-white transition-colors">Home</a></li>
+<li><a href="#" class="text-gray-300 hover:text-white transition-colors">About Temple</a></li>
+<li><a href="#" class="text-gray-300 hover:text-white transition-colors">Pooja Services</a></li>
+<li><a href="#" class="text-gray-300 hover:text-white transition-colors">Temple Timings</a></li>
+<li><a href="#" class="text-gray-300 hover:text-white transition-colors">Photo Gallery</a></li>
+<li><a href="#" class="text-gray-300 hover:text-white transition-colors">Contact Us</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-lg font-semibold mb-4">Services</h4>
+<ul class="space-y-2">
+<li><a href="#" class="text-gray-300 hover:text-white transition-colors">Online Pooja Booking</a></li>
+<li><a href="#" class="text-gray-300 hover:text-white transition-colors">Donation</a></li>
+<li><a href="#" class="text-gray-300 hover:text-white transition-colors">Annadanam</a></li>
+<li><a href="#" class="text-gray-300 hover:text-white transition-colors">Temple Accommodation</a></li>
+<li><a href="#" class="text-gray-300 hover:text-white transition-colors">Special Festivals</a></li>
+<li><a href="#" class="text-gray-300 hover:text-white transition-colors">Marriage Booking</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-lg font-semibold mb-4">Contact Information</h4>
+<ul class="space-y-3">
+<li class="flex items-start">
+<i class="ri-map-pin-line mt-1 mr-2"></i>
+<span>Guruvayoor Temple, Guruvayoor, Thrissur District, Kerala, India - 680101</span>
+</li>
+<li class="flex items-center">
+<i class="ri-phone-line mr-2"></i>
+<span>+91 487 255 6365</span>
+</li>
+<li class="flex items-center">
+<i class="ri-mail-line mr-2"></i>
+<span>info@guruvayoortemple.org</span>
+</li>
+</ul>
+</div>
+</div>
+<div class="border-t border-gray-700 pt-6 mt-6">
+<div class="flex flex-col md:flex-row justify-between items-center">
+<p class="text-sm text-gray-400 mb-4 md:mb-0">© 2025 Guruvayoor Temple. All rights reserved.</p>
+<div class="flex space-x-4">
+<a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Privacy Policy</a>
+<a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Terms of Service</a>
+<a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Refund Policy</a>
+</div>
+</div>
+</div>
+</div>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+const loginModal = `
+<div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+<div class="bg-white rounded-lg w-full max-w-md p-6 relative">
+<button id="closeLoginModal" class="absolute right-4 top-4 text-gray-500 hover:text-gray-700">
+<i class="ri-close-line ri-lg"></i>
+</button>
+<div class="text-center mb-6">
+<h3 class="text-2xl font-semibold text-gray-800">Welcome Back</h3>
+<p class="text-gray-600">Please login to your account</p>
+</div>
+<form id="loginForm" class="space-y-4">
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+<input type="email" id="loginEmail" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="Enter your email">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+<input type="password" id="loginPassword" class="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" placeholder="Enter your password">
+</div>
+<div class="flex items-center justify-between">
+<label class="flex items-center">
+<input type="checkbox" id="rememberMe" class="mr-2">
+<span class="text-sm text-gray-600">Remember me</span>
+</label>
+<a href="#" class="text-sm text-primary hover:underline">Forgot password?</a>
+</div>
+<button type="submit" class="w-full py-2 bg-primary text-white font-medium !rounded-button whitespace-nowrap">
+Login
+</button>
+<div class="text-center text-sm text-gray-600">
+Don't have an account?
+<a href="https://readdy.ai/home/cfc9b469-1ca5-4e36-a350-6ecb24f1c8f5/85564853-4a93-4935-bbae-2ff418598f74" data-readdy="true" class="text-primary hover:underline">Register now</a>
+</div>
+</form>
+</div>
+</div>`;
+document.body.insertAdjacentHTML('beforeend', loginModal);
+const loginBtn = document.getElementById('loginBtn');
+const modal = document.getElementById('loginModal');
+const closeBtn = document.getElementById('closeLoginModal');
+const loginForm = document.getElementById('loginForm');
+loginBtn.addEventListener('click', () => {
+modal.classList.remove('hidden');
+document.body.style.overflow = 'hidden';
+});
+closeBtn.addEventListener('click', () => {
+modal.classList.add('hidden');
+document.body.style.overflow = '';
+});
+modal.addEventListener('click', (e) => {
+if (e.target === modal) {
+modal.classList.add('hidden');
+document.body.style.overflow = '';
+}
+});
+loginForm.addEventListener('submit', (e) => {
+e.preventDefault();
+const email = document.getElementById('loginEmail').value;
+const password = document.getElementById('loginPassword').value;
+const rememberMe = document.getElementById('rememberMe').checked;
+// Here you can handle the login logic
+console.log('Login attempt:', { email, password, rememberMe });
+});
+// Calendar day selection
+const calendarDays = document.querySelectorAll('.calendar-day:not(.day-disabled)');
+calendarDays.forEach(day => {
+day.addEventListener('click', function() {
+// Remove selected class from all days
+calendarDays.forEach(d => d.classList.remove('day-selected'));
+// Add selected class to clicked day
+day.classList.add('day-selected');
+});
+});
+// Time slot selection
+const timeSlots = document.querySelectorAll('.time-slot:not(.slot-disabled)');
+timeSlots.forEach(slot => {
+slot.addEventListener('click', function() {
+// Remove selected class from all slots
+timeSlots.forEach(s => s.classList.remove('slot-selected'));
+// Add selected class to clicked slot
+slot.classList.add('slot-selected');
+});
+});
+// FAQ accordion
+const faqButtons = document.querySelectorAll('.faq-button');
+faqButtons.forEach(button => {
+button.addEventListener('click', function() {
+const content = this.nextElementSibling;
+const icon = this.querySelector('i');
+if (content.style.maxHeight) {
+content.style.maxHeight = null;
+icon.classList.replace('ri-arrow-down-s-line', 'ri-arrow-right-s-line');
+} else {
+content.style.maxHeight = content.scrollHeight + 'px';
+icon.classList.replace('ri-arrow-right-s-line', 'ri-arrow-down-s-line');
+}
+});
+});
+});
+document.addEventListener('DOMContentLoaded', function() {
+// Mobile menu toggle
+const menuButton = document.querySelector('.md\\:hidden');
+menuButton.addEventListener('click', function() {
+const mobileMenu = document.createElement('div');
+mobileMenu.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-end';
+mobileMenu.innerHTML = `
+<div class="bg-white w-64 h-full overflow-y-auto shadow-xl transform transition-transform">
+<div class="p-4 border-b">
+<div class="flex justify-between items-center">
+<h3 class="text-lg font-semibold">Menu</h3>
+<button class="mobile-close-btn w-8 h-8 flex items-center justify-center text-gray-500">
+<i class="ri-close-line ri-lg"></i>
+</button>
+</div>
+</div>
+<div class="p-4">
+<nav class="space-y-4">
+<a href="#" class="block py-2 text-gray-800 hover:text-primary">Home</a>
+<a href="#" class="block py-2 text-gray-800 hover:text-primary">Poojas</a>
+<a href="#" class="block py-2 text-gray-800 hover:text-primary">About Temple</a>
+<a href="#" class="block py-2 text-gray-800 hover:text-primary">Contact</a>
+</nav>
+<div class="mt-6 pt-6 border-t">
+<div class="flex border rounded overflow-hidden mb-4">
+<button class="w-1/2 px-3 py-2 bg-primary text-white">English</button>
+<button class="w-1/2 px-3 py-2 text-gray-700">Malayalam</button>
+</div>
+<button class="w-full mb-2 px-4 py-2 border border-primary text-primary hover:bg-primary hover:text-white transition-colors rounded">Login</button>
+<button class="w-full px-4 py-2 bg-primary text-white hover:bg-primary/90 transition-colors rounded">Register</button>
+</div>
+</div>
+</div>
+`;
+document.body.appendChild(mobileMenu);
+document.body.style.overflow = 'hidden';
+// Close mobile menu
+const closeBtn = mobileMenu.querySelector('.mobile-close-btn');
+closeBtn.addEventListener('click', function() {
+document.body.removeChild(mobileMenu);
+document.body.style.overflow = '';
+});
+// Close when clicking outside
+mobileMenu.addEventListener('click', function(e) {
+if (e.target === mobileMenu) {
+document.body.removeChild(mobileMenu);
+document.body.style.overflow = '';
+}
+});
+});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="py-10 bg-white">
+    <div class="container mx-auto px-4 max-w-xl">
+        <h2 class="text-2xl font-bold mb-6 text-primary text-center">Edit Task</h2>
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+            <div>
+                <label class="block font-medium">Task Title</label>
+                {{ form.title }}
+            </div>
+            <div>
+                <label class="block font-medium">Task Description</label>
+                {{ form.description }}
+            </div>
+            <div>
+                <label class="block font-medium">Due Date</label>
+                {{ form.due_date }}
+            </div>
+            <div>
+                <label class="block font-medium">Status</label>
+                {{ form.status }}
+            </div>
+            <div>
+                <button type="submit" class="bg-primary text-white px-4 py-2 rounded hover:bg-primary-dark">Update Task</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

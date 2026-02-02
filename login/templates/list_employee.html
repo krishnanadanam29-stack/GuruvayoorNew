@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="py-10 bg-white">
+    <div class="container mx-auto px-4">
+        <h2 class="text-2xl md:text-3xl font-bold text-center text-primary mb-8">Registered Employees</h2>
+        <div class=" justify-center mb-12">
+            
+
+              <div class="overflow-x-auto">
+                <table class="min-w-full border border-gray-300 divide-y divide-gray-200">
+                  <thead class="bg-primary text-white">
+                    <tr>
+                      <th class="px-6 py-3 text-left text-sm font-semibold">#</th>
+                      <th class="px-6 py-3 text-left text-sm font-semibold">Full Name</th>
+                      <th class="px-6 py-3 text-left text-sm font-semibold">Email</th>
+                      <th class="px-6 py-3 text-left text-sm font-semibold">Phone</th>
+                      <th class="px-6 py-3 text-left text-sm font-semibold">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-white divide-y divide-gray-200">
+                    {% if result %}
+                    {% for i in result %}
+                    <tr>
+                      <td class="px-6 py-4 text-sm">{{ forloop.counter }}</td>
+                      <td class="px-6 py-4 text-sm">{{ i.fullname }}</td>
+                      <td class="px-6 py-4 text-sm">{{ i.email }}</td>
+                      <td class="px-6 py-4 text-sm">{{ i.phone }}</td>
+                      <td class="px-6 py-4 text-sm ">{{ i.created_at }}</td>
+                      
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                      <tr>
+                        <td colspan="5" class="text-center px-6 py-4 text-sm text-gray-500">No records found.</td>
+                      </tr>
+                    {% endif %}
+                    <!-- More rows -->
+                  </tbody>
+                </table>
+              </div>
+              
+        </div>
+    </div>
+
+{% endblock content %}

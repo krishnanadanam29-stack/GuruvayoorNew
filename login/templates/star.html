@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="py-10 bg-white">
+    <div class="container mx-auto px-4">
+        <h2 class="text-2xl md:text-3xl font-bold text-center text-primary mb-8">Star</h2>
+        <div class=" justify-center mb-12">
+          <a href="{% url 'add_star' %}" class="w-full py-3 bg-primary text-white font-medium !rounded-button whitespace-nowrap text-white px-3 py-1 rounded-button hover:bg-opacity-90">Add Star</a><br><br>
+            
+
+              <div class="overflow-x-auto">
+                <table class="min-w-full border border-gray-300 divide-y divide-gray-200">
+                  <thead class="bg-primary text-white">
+                    <tr>
+                      <th class="px-6 py-3 text-left text-sm font-semibold">#</th>
+                      <th class="px-6 py-3 text-left text-sm font-semibold">Name</th>
+                      <th class="px-6 py-3 text-left text-sm font-semibold">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-white divide-y divide-gray-200">
+                    {% for i in result %}
+                    <tr>
+                      <td class="px-6 py-4 text-sm">{{ forloop.counter }}</td>
+                      <td class="px-6 py-4 text-sm">{{ i.name }}</td>
+                      <td class="px-6 py-4 text-sm ">{{ i.created_at }}</td>
+                      
+                    </tr>
+                    {% endfor %}
+                    <!-- More rows -->
+                  </tbody>
+                </table>
+              </div>
+              
+        </div>
+    </div>
+
+{% endblock content %}

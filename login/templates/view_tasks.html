@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="text-2xl font-bold mb-6 text-center text-primary">All Assigned Tasks</h2>
+
+<div class="overflow-x-auto">
+    <table class="min-w-full border border-gray-300 shadow-md rounded-lg overflow-hidden">
+        <thead class="bg-gray-200 text-black font-bold">
+            <tr>
+                <th class="py-3 px-5 text-center border-r">Title</th>
+                <th class="py-3 px-5 text-center border-r">Assigned To</th>
+                <th class="py-3 px-5 text-center border-r">Due Date</th>
+                <th class="py-3 px-5 text-center border-r">Status</th>
+                <th class="py-3 px-5 text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr class="border-t border-gray-300 hover:bg-gray-100">
+                <td class="py-3 px-5 text-center border-r">{{ task.title }}</td>
+                <td class="py-3 px-5 text-center border-r">{{ task.assigned_to.fullname }}</td>
+                <td class="py-3 px-5 text-center border-r">{{ task.due_date }}</td>
+                <td class="py-3 px-5 text-center border-r">{{ task.status }}</td>
+                <td class="py-3 px-5 text-center">
+                    <a href="{% url 'edit_task' task.id %}" class="text-blue-600 hover:underline ">Edit</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center py-4 text-gray-500">No tasks found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

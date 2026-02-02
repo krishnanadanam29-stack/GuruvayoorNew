@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="py-10 bg-gray-100 flex items-center justify-center">
+    {% if request.user.is_staff %}
+        <div class="text-center space-y-3 p-4 bg-white rounded shadow w-72">
+            <h1 class="text-lg font-bold text-blue-700">Admin Dashboard</h1>
+            <a href="{% url 'assign_task' %}" class="block bg-blue-600 text-white py-2 px-3 rounded text-sm hover:bg-blue-700">
+                Assign Task
+            </a>
+            <a href="{% url 'view_tasks' %}" class="block bg-green-600 text-white py-2 px-3 rounded text-sm hover:bg-green-700">
+                View All Tasks
+            </a>
+        </div>
+    {% endif %}
+</section>
+{% endblock content %}

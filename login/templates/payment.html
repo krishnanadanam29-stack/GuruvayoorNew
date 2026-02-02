@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="py-12 bg-white">
+  <div class="container mx-auto max-w-lg bg-white shadow-md rounded p-6">
+
+    <h2 class="text-xl font-bold mb-6 text-center">Confirm & Pay</h2>
+
+    <!-- Booking Summary -->
+    <div class="bg-gray-50 p-4 rounded-md shadow-sm mb-6 border">
+      <h3 class="text-lg font-semibold mb-3 text-gray-800">Booking Summary</h3>
+      <p><strong>Vazhipaadu:</strong> {{ vazhipaadu.name }}</p>
+      <p><strong>Price (Each):</strong> ₹{{ vazhipaadu.price }}</p>
+      <p><strong>Star:</strong> {{ star.name }}</p>
+      <p><strong>Date:</strong> {{ date }}</p>
+      <p><strong>Quantity:</strong> {{ quantity }}</p>
+      <p><strong>Total to Pay:</strong> ₹{{ total_price }}</p>
+    
+    </div>
+
+    <!-- Payment Form -->
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-700">Payment Method</label>
+        <select name="payment_method" id="payment_method" class="w-full border rounded px-3 py-2" onchange="togglePaymentFields()" required>
+          <option value="">Select a method</option>
+          <option value="card">Credit/Debit Card</option>
+          <option value="gpay">GPay (UPI)</option>
+        </select>
+      </div>
+
+      <!-- Card Payment Fields -->
+      <div id="card_fields" style="display: none;">
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700">Card Holder Name</label>
+          <input type="text" name="card_holder" class="w-full border rounded px-3 py-2" placeholder="Name on Card">
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700">Card Number</label>
+          <input type="text" name="card_number" class="w-full border rounded px-3 py-2" maxlength="16" placeholder="1234 5678 9012 3456">
+        </div>
+        <div class="mb-4 flex space-x-4">
+          <div class="w-1/2">
+            <label class="block text-sm font-medium text-gray-700">Expiry</label>
+            <input type="text" name="expiry" class="w-full border rounded px-3 py-2" placeholder="MM/YY">
+          </div>
+          <div class="w-1/2">
+            <label class="block text-sm font-medium text-gray-700">CVV</label>
+            <input type="password" name="cvv" maxlength="3" class="w-full border rounded px-3 py-2" placeholder="123">
+          </div>
+        </div>
+      </div>
+
+      <!-- GPay Fields -->
+      <div id="gpay_fields" style="display: none;">
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700">GPay UPI ID</label>
+          <input type="text" name="gpay_upi" class="w-full border rounded px-3 py-2" placeholder="example@upi">
+        </div>
+      </div>
+
+      <button type="submit" class="w-full py-3 bg-green-500 text-white font-semibold rounded hover:bg-green-600 transition">
+        Pay & Book
+      </button>
+    </form>
+  </div>
+</section>
+
+<script>
+  function togglePaymentFields() {
+    const method = document.getElementById('payment_method').value;
+    document.getElementById('card_fields').style.display = method === 'card' ? 'block' : 'none';
+    document.getElementById('gpay_fields').style.display = method === 'gpay' ? 'block' : 'none';
+  }
+</script>
+{% endblock %}
